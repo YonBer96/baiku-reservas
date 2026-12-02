@@ -1,0 +1,21 @@
+==== ADD ==== 
+warning: in the working copy of 'reservas/tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reservas/urls.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reservas/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reservas/management/commands/limpiar_datos.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reservas/templates/reservas/legal.html', LF will be replaced by CRLF the next time Git touches it
+==== COMMIT ==== 
+[newCalendar 92d6dc9] Textos legales, consentimientos RGPD y borrado automatico de datos
+ 7 files changed, 387 insertions(+)
+ create mode 100644 reservas/management/commands/limpiar_datos.py
+ create mode 100644 reservas/templates/reservas/legal.html
+==== PUSH ==== 
+To https://github.com/YonBer96/baiku-reservas.git
+   a4b494b..92d6dc9  newCalendar -> newCalendar
+==== ESTADO ==== 
+?? _pruebas.bat
+?? _pruebas_log.txt
+?? _push.bat
+?? _push_log.txt
+92d6dc9 Textos legales, consentimientos RGPD y borrado automatico de datos
+==== FIN ==== 

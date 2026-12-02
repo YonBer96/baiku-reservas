@@ -20,3 +20,18 @@ def nuevo_sistema_activo(fecha, servicio):
         fecha >= NUEVO_SISTEMA_DESDE
         and servicio == "cena"
     )
+
+
+# Días que normalmente están cerrados (lunes y martes) pero que se abren
+# de forma puntual. Para abrir otro día, añade una línea:
+#     date(AAAA, M, D): ("cena",),        # solo cena
+#     date(AAAA, M, D): ("comida", "cena"),  # comida y cena
+APERTURAS_ESPECIALES = {
+    date(2026, 12, 22): ("cena",),
+    date(2026, 12, 29): ("cena",),
+}
+
+
+def servicios_apertura_especial(fecha):
+    """Servicios abiertos de forma excepcional ese día ("comida" / "cena")."""
+    return APERTURAS_ESPECIALES.get(fecha, ())

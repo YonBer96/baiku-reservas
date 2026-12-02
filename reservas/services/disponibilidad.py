@@ -10,6 +10,7 @@ from reservas.configuracion_turnos import (
     DURACION_CENA,
     TURNOS_CENA as TURNOS_CENA_NUEVOS,
     nuevo_sistema_activo,
+    servicios_apertura_especial,
 )
 
 
@@ -53,7 +54,7 @@ def etiqueta_turno(hora):
     return hora.strftime("%H:%M")
 
 
-def obtener_turnos_para_fecha(fecha):
+def _turnos_habituales(fecha):
     dia = fecha.weekday()  # lunes=0, domingo=6
 
     # Cerrado por descanso: lunes y martes.
@@ -69,6 +70,25 @@ def obtener_turnos_para_fecha(fecha):
         turnos += TURNOS_CENA
 
     return turnos
+
+
+def obtener_turnos_para_fecha(fecha):
+    """Turnos habituales del día más las aperturas especiales configuradas."""
+    turnos = _turnos_habituales(fecha)
+    especiales = servicios_apertura_especial(fecha)
+
+    if "comida" in especiales:
+        turnos = [t for t in TURNOS_COMIDA if t not in turnos] + turnos
+
+    if "cena" in especiales:
+        turnos = turnos + [t for t in TURNOS_CENA if t not in turnos]
+
+    return turnos
+
+
+def dia_de_descanso(fecha):
+    """Lunes o martes sin apertura especial."""
+    return fecha.weekday() in [0, 1] and not servicios_apertura_especial(fecha)
 
 
 def obtener_turnos_reservables_para_fecha(fecha):
@@ -690,6 +710,11 @@ def horas_llegada_para_turno(fecha, turno, excluir_reserva_id=None):
         return horas_llegada_nueva_cena(fecha, excluir_reserva_id)
 
     # SISTEMA ANTERIOR
+    # Si ese día no hay servicio de comida/cena, no hay horas de llegada.
+    turno_base = {"comida": time(13, 0), "cena": time(20, 0)}.get(turno)
+    if turno_base not in obtener_turnos_para_fecha(fecha):
+        return []
+
     if turno == "comida":
         inicio = time(13, 30)
         fin = time(15, 0)
@@ -736,7 +761,7 @@ def resumen_calendario_dia(fecha, excluir_reserva_id=None):
             "mensaje": "Esta fecha ya ha pasado.",
         }
 
-    if dia_bloqueado(fecha) or fecha.weekday() in [0, 1]:
+    if dia_bloqueado(fecha) or dia_de_descanso(fecha):
         return {
             "estado": "cerrado",
             "vacantes": 0,

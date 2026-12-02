@@ -1,0 +1,109 @@
+==== PYTHON ==== 
+Python 3.13.7
+ 
+==== CHECK ==== 
+System check identified no issues (0 silenced).
+ 
+==== TESTS ==== 
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 37 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, reservas, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying reservas.0001_initial... OK
+  Applying reservas.0002_reserva_expira_en_zona_completo... OK
+  Applying reservas.0003_reserva_personas_barra_reserva_personas_mesa_and_more... OK
+  Applying reservas.0004_reserva_recordatorio_enviado... OK
+  Applying reservas.0005_reserva_servicio... OK
+  Applying reservas.0006_alter_reserva_options... OK
+  Applying reservas.0007_reserva_email_valoracion_enviado_reserva_valoracion_and_more... OK
+  Applying reservas.0008_reserva_cena_sistema_antiguo... OK
+  Applying sessions.0001_initial...test_formulario_muestra_casillas (reservas.tests.TestConsentimientosFormulario.test_formulario_muestra_casillas) ... C:\Users\yon\AppData\Local\Programs\Python\Python313\Lib\site-packages\django\core\handlers\base.py:61: UserWarning: No directory at: C:\Users\yon\Desktop\repositorio_baiku\staticfiles\
+  mw_instance = middleware(adapted_handler)
+ok
+test_notas_con_consentimiento_avanza (reservas.tests.TestConsentimientosFormulario.test_notas_con_consentimiento_avanza) ... ok
+test_notas_sin_consentimiento_no_avanza (reservas.tests.TestConsentimientosFormulario.test_notas_sin_consentimiento_no_avanza) ... ok
+test_sin_aceptar_privacidad_no_avanza (reservas.tests.TestConsentimientosFormulario.test_sin_aceptar_privacidad_no_avanza) ... ok
+test_sin_notas_no_pide_consentimiento_alergias (reservas.tests.TestConsentimientosFormulario.test_sin_notas_no_pide_consentimiento_alergias) ... ok
+test_cena_nueva_con_diez_minutos_de_separacion (reservas.tests.TestHorarioComida.test_cena_nueva_con_diez_minutos_de_separacion) ... ok
+test_horas_comida_ambos_extremos_incluidos (reservas.tests.TestHorarioComida.test_horas_comida_ambos_extremos_incluidos) ... ok
+test_dry_run_no_modifica (reservas.tests.TestLimpiarDatos.test_dry_run_no_modifica) ... ok
+test_vacia_notas_y_anonimiza_por_antiguedad (reservas.tests.TestLimpiarDatos.test_vacia_notas_y_anonimiza_por_antiguedad) ... ok
+test_aforo_maximo_diez_personas_por_turno (reservas.tests.TestModeloBCenas.test_aforo_maximo_diez_personas_por_turno) ... ok
+test_cancelada_no_bloquea (reservas.tests.TestModeloBCenas.test_cancelada_no_bloquea) ... ok
+test_cancelar_ultima_antigua_activa_nuevos_turnos (reservas.tests.TestModeloBCenas.test_cancelar_ultima_antigua_activa_nuevos_turnos) ... ok
+test_cancelar_una_de_dos_antiguas_no_cambia_modo (reservas.tests.TestModeloBCenas.test_cancelar_una_de_dos_antiguas_no_cambia_modo) ... ok
+test_cena_antigua_barra_conserva_horarios_y_aforo_antiguos (reservas.tests.TestModeloBCenas.test_cena_antigua_barra_conserva_horarios_y_aforo_antiguos) ... ok
+test_cena_antigua_mesa_permite_reservar_en_otra_mesa (reservas.tests.TestModeloBCenas.test_cena_antigua_mesa_permite_reservar_en_otra_mesa) ... ok
+test_cliente_no_puede_modificar_cena_antigua (reservas.tests.TestModeloBCenas.test_cliente_no_puede_modificar_cena_antigua) ... ok
+test_dia_sin_cenas_anteriores (reservas.tests.TestModeloBCenas.test_dia_sin_cenas_anteriores) ... ok
+test_rechaza_horarios_y_zonas_antiguas_en_modo_nuevo (reservas.tests.TestModeloBCenas.test_rechaza_horarios_y_zonas_antiguas_en_modo_nuevo) ... ok
+test_reservas_nuevas_mantienen_turnos (reservas.tests.TestModeloBCenas.test_reservas_nuevas_mantienen_turnos) ... ok
+test_inicio_enlaza_a_legal (reservas.tests.TestPaginaLegal.test_inicio_enlaza_a_legal) ... ok
+test_pagina_legal_disponible (reservas.tests.TestPaginaLegal.test_pagina_legal_disponible) ... ok
+test_api_horas_requiere_autorizacion (reservas.tests.TestPermisosCliente.test_api_horas_requiere_autorizacion) ... ok
+test_buscar_con_datos_incorrectos_no_autoriza (reservas.tests.TestPermisosCliente.test_buscar_con_datos_incorrectos_no_autoriza) ... ok
+test_buscar_y_cancelar_con_datos_escritos_de_otra_forma (reservas.tests.TestPermisosCliente.test_buscar_y_cancelar_con_datos_escritos_de_otra_forma) ... ok
+test_no_se_puede_cancelar_reserva_ajena (reservas.tests.TestPermisosCliente.test_no_se_puede_cancelar_reserva_ajena) ... ok
+test_no_se_puede_ver_edicion_de_reserva_ajena (reservas.tests.TestPermisosCliente.test_no_se_puede_ver_edicion_de_reserva_ajena) ... ok
+test_cena_nueva_sigue_reservable_tras_las_20 (reservas.tests.TestReservasMismoDia.test_cena_nueva_sigue_reservable_tras_las_20) ... ok
+test_comida_sigue_reservable_tras_las_13 (reservas.tests.TestReservasMismoDia.test_comida_sigue_reservable_tras_las_13) ... ok
+test_cambiar_estado_vuelve_al_dia_de_la_reserva (reservas.tests.TestStaffNavegacion.test_cambiar_estado_vuelve_al_dia_de_la_reserva) ... ok
+test_staff_hoy_muestra_enlaces_de_mes (reservas.tests.TestStaffNavegacion.test_staff_hoy_muestra_enlaces_de_mes) ... ok
+test_sumar_meses_ajusta_fin_de_mes (reservas.tests.TestStaffNavegacion.test_sumar_meses_ajusta_fin_de_mes) ... ok
+test_comida_permite_elegir_mesa_con_sistema_nuevo_de_cenas (reservas.tests.TestZonaManipulada.test_comida_permite_elegir_mesa_con_sistema_nuevo_de_cenas) ... ok
+test_completo_no_disponible_si_hay_reservas (reservas.tests.TestZonaManipulada.test_completo_no_disponible_si_hay_reservas) ... ok
+test_no_se_acepta_zona_completo_desde_el_formulario (reservas.tests.TestZonaManipulada.test_no_se_acepta_zona_completo_desde_el_formulario) ... ok
+test_paso_hora_de_comida_lleva_a_elegir_zona (reservas.tests.TestZonaManipulada.test_paso_hora_de_comida_lleva_a_elegir_zona) ... ok
+test_resumen_muestra_fecha_legible (reservas.tests.TestZonaManipulada.test_resumen_muestra_fecha_legible) ... ok
+test_zona_ofrecida_si_se_acepta (reservas.tests.TestZonaManipulada.test_zona_ofrecida_si_se_acepta) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 2.519s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+ 
+==== LIMPIAR_DATOS DRY-RUN (BD local) ==== 
+Notas que se vaciarían: 1
+Reservas que se anonimizarían: 0
+ 
+==== GIT ==== 
+newCalendar
+ M reservas/templates/reservas/inicio.html
+ M reservas/templates/reservas/reserva_datos.html
+ M reservas/tests.py
+ M reservas/urls.py
+ M reservas/views.py
+?? _pruebas.bat
+?? _pruebas_log.txt
+?? _push.bat
+?? reservas/management/commands/limpiar_datos.py
+?? reservas/templates/reservas/legal.html
+origin	https://github.com/YonBer96/baiku-reservas.git (fetch)
+origin	https://github.com/YonBer96/baiku-reservas.git (push)
+ 
+==== FIN ==== 

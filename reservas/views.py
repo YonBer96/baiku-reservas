@@ -27,6 +27,7 @@ from .services.disponibilidad import (
     bloquear_fecha_para_reservar,
     cena_con_sistema_nuevo,
     datos_combinada,
+    dia_de_descanso,
     hay_disponibilidad,
     horas_llegada_para_turno,
     periodo_de_hora,
@@ -281,7 +282,7 @@ def _enviar_email_seguro(funcion_email, reserva):
 
 def _motivo_fecha_no_reservable(fecha):
     """Devuelve un texto claro si la fecha no se puede reservar."""
-    if fecha.weekday() in [0, 1]:
+    if dia_de_descanso(fecha):
         return "Estamos de vacaciones lunes y martes."
 
     bloqueo = BloqueoDia.objects.filter(fecha=fecha).first()

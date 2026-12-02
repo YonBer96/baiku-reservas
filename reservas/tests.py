@@ -413,3 +413,61 @@ class TestLimpiarDatos(TestCase):
         vieja.refresh_from_db()
         self.assertEqual(vieja.nombre, "Ana García")
         self.assertEqual(vieja.notas, "Celíaco")
+
+
+# =========================
+# APERTURAS ESPECIALES
+# =========================
+
+def proximo_martes():
+    fecha = timezone.localdate() + timedelta(days=7)
+    while fecha.weekday() != 1:
+        fecha += timedelta(days=1)
+    return fecha
+
+
+class TestAperturasEspeciales(TestCase):
+    def setUp(self):
+        self.martes = proximo_martes()
+
+    def test_martes_normal_sigue_cerrado(self):
+        with mock.patch.dict("reservas.configuracion_turnos.APERTURAS_ESPECIALES", {}, clear=True):
+            self.assertEqual(horas_llegada_para_turno(self.martes, "cena"), [])
+            self.assertFalse(hay_disponibilidad(self.martes, time(20, 10), 2, "barra"))
+            respuesta = self.client.post(
+                reverse("reserva_fecha"), {"fecha": self.martes.isoformat()}
+            )
+            self.assertRedirects(respuesta, reverse("reserva_fecha"))
+
+    def test_martes_con_apertura_especial_abre_solo_la_cena(self):
+        with mock.patch.dict(
+            "reservas.configuracion_turnos.APERTURAS_ESPECIALES",
+            {self.martes: ("cena",)},
+            clear=True,
+        ):
+            self.assertEqual(
+                horas_llegada_para_turno(self.martes, "cena"),
+                [time(20, 10), time(21, 50)],
+            )
+            self.assertTrue(hay_disponibilidad(self.martes, time(20, 10), 2, "barra"))
+            self.assertEqual(horas_llegada_para_turno(self.martes, "comida"), [])
+            self.assertFalse(hay_disponibilidad(self.martes, time(13, 30), 2, "barra"))
+
+            respuesta = self.client.post(
+                reverse("reserva_fecha"), {"fecha": self.martes.isoformat()}
+            )
+            self.assertRedirects(respuesta, reverse("reserva_personas"))
+
+            datos = self.client.get(
+                reverse("calendario_reservas_api"),
+                {"inicio": self.martes.isoformat(), "dias": 1},
+            ).json()["dias"][0]
+            self.assertFalse(datos["bloqueado"])
+            self.assertNotEqual(datos["estado"], "cerrado")
+
+    def test_aperturas_configuradas_son_martes_22_y_29_de_diciembre(self):
+        from datetime import date
+        from reservas.configuracion_turnos import APERTURAS_ESPECIALES
+
+        self.assertEqual(APERTURAS_ESPECIALES[date(2026, 12, 22)], ("cena",))
+        self.assertEqual(APERTURAS_ESPECIALES[date(2026, 12, 29)], ("cena",))
