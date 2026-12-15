@@ -35,3 +35,20 @@ APERTURAS_ESPECIALES = {
 def servicios_apertura_especial(fecha):
     """Servicios abiertos de forma excepcional ese día ("comida" / "cena")."""
     return APERTURAS_ESPECIALES.get(fecha, ())
+
+
+# Turnos cerrados de forma puntual (vacaciones, festivos...). Nadie podrá
+# reservar en ellos. Para cancelar las reservas que ya existan y avisar a los
+# clientes por email:
+#     python manage.py cancelar_por_cierre --dry-run   # ver cuáles serían
+#     python manage.py cancelar_por_cierre             # cancelar y enviar emails
+CIERRES_ESPECIALES = {
+    date(2026, 12, 24): ("cena",),             # Nochebuena por la noche
+    date(2026, 12, 31): ("cena",),             # Nochevieja por la noche
+    date(2027, 1, 6): ("comida", "cena"),      # Reyes, todo el día
+}
+
+
+def servicios_cierre_especial(fecha):
+    """Servicios cerrados de forma excepcional ese día ("comida" / "cena")."""
+    return CIERRES_ESPECIALES.get(fecha, ())

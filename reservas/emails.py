@@ -114,6 +114,24 @@ def enviar_email_cancelacion(reserva):
     _enviar("Tu reserva en Baiku ha sido cancelada", mensaje, reserva)
 
 
+def enviar_email_cierre(reserva):
+    """Aviso de cancelación porque el restaurante cierra ese turno."""
+    mensaje = (
+        f"Hola {reserva.nombre},\n\n"
+        "Lamentamos comunicarte que Baiku permanecerá cerrado por vacaciones "
+        "en la fecha y el turno de tu reserva, por lo que hemos tenido que "
+        "cancelarla.\n\n"
+        "RESERVA CANCELADA\n"
+        f"{_detalles(reserva)}"
+        "Sentimos mucho las molestias. Si quieres, puedes hacer una nueva "
+        "reserva para otro día desde:\n"
+        f"{settings.SITE_URL}/\n\n"
+        "Gracias por tu comprensión,\n"
+        "Baiku"
+    )
+    _enviar("Tu reserva en Baiku ha sido cancelada: cerrado por vacaciones", mensaje, reserva)
+
+
 def enviar_email_recordatorio(reserva):
     mensaje = (
         f"Hola {reserva.nombre},\n\n"

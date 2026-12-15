@@ -11,6 +11,7 @@ from reservas.configuracion_turnos import (
     TURNOS_CENA as TURNOS_CENA_NUEVOS,
     nuevo_sistema_activo,
     servicios_apertura_especial,
+    servicios_cierre_especial,
 )
 
 
@@ -73,7 +74,7 @@ def _turnos_habituales(fecha):
 
 
 def obtener_turnos_para_fecha(fecha):
-    """Turnos habituales del día más las aperturas especiales configuradas."""
+    """Turnos habituales del día, más aperturas y menos cierres especiales."""
     turnos = _turnos_habituales(fecha)
     especiales = servicios_apertura_especial(fecha)
 
@@ -83,7 +84,20 @@ def obtener_turnos_para_fecha(fecha):
     if "cena" in especiales:
         turnos = turnos + [t for t in TURNOS_CENA if t not in turnos]
 
+    cerrados = servicios_cierre_especial(fecha)
+
+    if "comida" in cerrados:
+        turnos = [t for t in turnos if t not in TURNOS_COMIDA]
+
+    if "cena" in cerrados:
+        turnos = [t for t in turnos if t not in TURNOS_CENA]
+
     return turnos
+
+
+def dia_cerrado_por_vacaciones(fecha):
+    """Día con cierre especial en el que no queda ningún servicio abierto."""
+    return bool(servicios_cierre_especial(fecha)) and not obtener_turnos_para_fecha(fecha)
 
 
 def dia_de_descanso(fecha):
@@ -759,6 +773,16 @@ def resumen_calendario_dia(fecha, excluir_reserva_id=None):
             "bloqueado": True,
             "detalles": [],
             "mensaje": "Esta fecha ya ha pasado.",
+        }
+
+    if dia_cerrado_por_vacaciones(fecha):
+        return {
+            "estado": "cerrado",
+            "vacantes": 0,
+            "total": CAPACIDAD_TOTAL,
+            "bloqueado": True,
+            "detalles": [],
+            "mensaje": "Cerrado por vacaciones.",
         }
 
     if dia_bloqueado(fecha) or dia_de_descanso(fecha):

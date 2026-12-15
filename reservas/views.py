@@ -27,6 +27,7 @@ from .services.disponibilidad import (
     bloquear_fecha_para_reservar,
     cena_con_sistema_nuevo,
     datos_combinada,
+    dia_cerrado_por_vacaciones,
     dia_de_descanso,
     hay_disponibilidad,
     horas_llegada_para_turno,
@@ -284,6 +285,9 @@ def _motivo_fecha_no_reservable(fecha):
     """Devuelve un texto claro si la fecha no se puede reservar."""
     if dia_de_descanso(fecha):
         return "Estamos de vacaciones lunes y martes."
+
+    if dia_cerrado_por_vacaciones(fecha):
+        return "Cerrado por vacaciones."
 
     bloqueo = BloqueoDia.objects.filter(fecha=fecha).first()
     if bloqueo:

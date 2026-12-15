@@ -471,3 +471,108 @@ class TestAperturasEspeciales(TestCase):
 
         self.assertEqual(APERTURAS_ESPECIALES[date(2026, 12, 22)], ("cena",))
         self.assertEqual(APERTURAS_ESPECIALES[date(2026, 12, 29)], ("cena",))
+
+
+# =========================
+# CIERRES POR VACACIONES
+# =========================
+
+class TestCierresEspeciales(TestCase):
+    def setUp(self):
+        self.viernes = proximo_viernes()  # normalmente abre comida y cena
+
+    def test_cierre_de_cena_deja_la_comida_abierta(self):
+        with mock.patch.dict(
+            "reservas.configuracion_turnos.CIERRES_ESPECIALES",
+            {self.viernes: ("cena",)},
+            clear=True,
+        ):
+            self.assertEqual(horas_llegada_para_turno(self.viernes, "cena"), [])
+            self.assertFalse(hay_disponibilidad(self.viernes, time(20, 10), 2, "barra"))
+            self.assertIn(time(13, 30), horas_llegada_para_turno(self.viernes, "comida"))
+            self.assertTrue(hay_disponibilidad(self.viernes, time(13, 30), 2, "barra"))
+
+    def test_cierre_de_todo_el_dia(self):
+        with mock.patch.dict(
+            "reservas.configuracion_turnos.CIERRES_ESPECIALES",
+            {self.viernes: ("comida", "cena")},
+            clear=True,
+        ):
+            respuesta = self.client.post(
+                reverse("reserva_fecha"), {"fecha": self.viernes.isoformat()}
+            )
+            self.assertRedirects(respuesta, reverse("reserva_fecha"))
+
+            datos = self.client.get(
+                reverse("calendario_reservas_api"),
+                {"inicio": self.viernes.isoformat(), "dias": 1},
+            ).json()["dias"][0]
+            self.assertEqual(datos["estado"], "cerrado")
+            self.assertEqual(datos["mensaje"], "Cerrado por vacaciones.")
+
+    def test_cierres_configurados(self):
+        from datetime import date
+        from reservas.configuracion_turnos import CIERRES_ESPECIALES
+
+        self.assertEqual(CIERRES_ESPECIALES[date(2026, 12, 24)], ("cena",))
+        self.assertEqual(CIERRES_ESPECIALES[date(2026, 12, 31)], ("cena",))
+        self.assertEqual(CIERRES_ESPECIALES[date(2027, 1, 6)], ("comida", "cena"))
+
+
+class TestCancelarPorCierre(TestCase):
+    def setUp(self):
+        self.viernes = proximo_viernes()
+        self.cena = crear_reserva_cliente(
+            self.viernes, hora=time(20, 10), servicio="cena",
+            cena_sistema_antiguo=False, email="cena@example.com",
+        )
+        self.comida = crear_reserva_cliente(self.viernes, email="comida@example.com")
+        self.ya_cancelada = crear_reserva_cliente(
+            self.viernes, hora=time(21, 50), servicio="cena",
+            cena_sistema_antiguo=False, estado="cancelada",
+        )
+        self.parche = mock.patch.dict(
+            "reservas.configuracion_turnos.CIERRES_ESPECIALES",
+            {self.viernes: ("cena",)},
+            clear=True,
+        )
+        self.parche.start()
+        self.addCleanup(self.parche.stop)
+
+    def _ejecutar(self, *args):
+        from django.core.management import call_command
+        import io
+        salida = io.StringIO()
+        call_command("cancelar_por_cierre", *args, stdout=salida, stderr=io.StringIO())
+        return salida.getvalue()
+
+    def test_dry_run_no_cambia_nada(self):
+        from django.core import mail
+
+        salida = self._ejecutar("--dry-run")
+        self.cena.refresh_from_db()
+        self.assertEqual(self.cena.estado, "confirmada")
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn(f"#{self.cena.id}", salida)
+        self.assertNotIn(f"#{self.comida.id}", salida)
+
+    def test_cancela_solo_el_turno_cerrado_y_avisa_por_email(self):
+        from django.core import mail
+
+        self._ejecutar()
+        for r in (self.cena, self.comida, self.ya_cancelada):
+            r.refresh_from_db()
+
+        self.assertEqual(self.cena.estado, "cancelada")
+        self.assertEqual(self.comida.estado, "confirmada")
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["cena@example.com"])
+        self.assertIn("vacaciones", mail.outbox[0].subject)
+
+    def test_ejecutar_dos_veces_no_repite_emails(self):
+        from django.core import mail
+
+        self._ejecutar()
+        self._ejecutar()
+        self.assertEqual(len(mail.outbox), 1)
